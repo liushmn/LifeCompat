@@ -8,7 +8,7 @@ import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,12 +34,12 @@ import java.util.function.Predicate;
  */
 public class BucketCompatibility {
 
-    protected static final LinkedHashMap<ResourceLocation, BucketGroup> BUCKET_GROUPS = new LinkedHashMap<>();
-    private static final LinkedHashMap<ResourceLocation, List<Item>> ADDITIONAL_BUCKETS = new LinkedHashMap<>();
+    protected static final LinkedHashMap<Identifier, BucketGroup> BUCKET_GROUPS = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, List<Item>> ADDITIONAL_BUCKETS = new LinkedHashMap<>();
 
     //---------- API Methods ----------
 
-    public static void registerBucketGroup(ResourceLocation id, Item... buckets) {
+    public static void registerBucketGroup(Identifier id, Item... buckets) {
         if (BUCKET_GROUPS.containsKey(id)) {
             LifeCompat.LOGGER.warn("Failed to register BucketGroup {}:{} as it already exists", id.getNamespace(), id.getPath());
             return;
@@ -49,14 +49,14 @@ public class BucketCompatibility {
 
     }
 
-    public static void addBucketsToGroup(ResourceLocation groupId, Item... buckets) {
+    public static void addBucketsToGroup(Identifier groupId, Item... buckets) {
         if (ADDITIONAL_BUCKETS.containsKey(groupId)) Collections.addAll(ADDITIONAL_BUCKETS.get(groupId), buckets);
 
         if (!ADDITIONAL_BUCKETS.containsKey(groupId)) ADDITIONAL_BUCKETS.put(groupId, Arrays.asList(buckets));
 
     }
 
-    public static void addBucketToGroup(ResourceLocation groupId, Item bucket) {
+    public static void addBucketToGroup(Identifier groupId, Item bucket) {
         addBucketsToGroup(groupId, bucket);
     }
 

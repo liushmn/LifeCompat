@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -124,7 +124,7 @@ public abstract class AbstractFluidEnergyProviderBlockEntity extends AbstractEne
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
 
-        this.fluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(tag.getString("fluid")));
+        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(tag.getString("fluid")));
 
         this.volume = tag.getInt("volume");
         this.fluidCapacity = tag.getInt("fluidCapacity");

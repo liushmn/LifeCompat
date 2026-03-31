@@ -9,13 +9,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 public abstract class AbstractEnergyContainerScreen<T extends AbstractEnergyContainerMenu> extends AbstractContainerScreen<T> {
 
-    private static final ResourceLocation ENERGY_BAR = ResourceLocation.fromNamespaceAndPath(LifeCompat.MODID, "textures/gui/container/energy_bar_horizontal.png");
+    private static final Identifier ENERGY_BAR = Identifier.fromNamespaceAndPath(LifeCompat.MODID, "textures/gui/container/energy_bar_horizontal.png");
 
     private int currentEnergy = 0;
     private int energyCapacity = 0;

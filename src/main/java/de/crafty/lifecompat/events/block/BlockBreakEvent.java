@@ -4,7 +4,7 @@ import de.crafty.lifecompat.LifeCompat;
 import de.crafty.lifecompat.api.event.CancellableEventCallback;
 import de.crafty.lifecompat.api.event.Event;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,7 +13,7 @@ public class BlockBreakEvent extends Event<BlockBreakEvent.Callback> {
 
 
     public BlockBreakEvent() {
-        super(ResourceLocation.fromNamespaceAndPath(LifeCompat.MODID, "block_break"));
+        super(Identifier.fromNamespaceAndPath(LifeCompat.MODID, "block_break"));
     }
 
     public static class Callback extends CancellableEventCallback {

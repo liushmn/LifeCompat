@@ -3,7 +3,7 @@ package de.crafty.lifecompat.events.item;
 import de.crafty.lifecompat.LifeCompat;
 import de.crafty.lifecompat.api.event.CancellableEventCallback;
 import de.crafty.lifecompat.api.event.Event;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -11,7 +11,7 @@ public class ItemDropEvent extends Event<ItemDropEvent.Callback> {
 
 
     public ItemDropEvent() {
-        super(ResourceLocation.fromNamespaceAndPath(LifeCompat.MODID, "item_drop"));
+        super(Identifier.fromNamespaceAndPath(LifeCompat.MODID, "item_drop"));
     }
 
     public static class Callback extends CancellableEventCallback {

@@ -9,7 +9,7 @@ import de.crafty.lifecompat.events.game.GamePostInitEvent;
 import de.crafty.lifecompat.network.LifeCompatNetworkManager;
 import de.crafty.lifecompat.network.LifeCompatNetworkServer;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -26,7 +26,7 @@ public class LifeCompat implements ModInitializer {
 	public void onInitialize() {
 		LOGGER.info("Hello Minecraft!");
 
-		BucketCompatibility.registerBucketGroup(ResourceLocation.withDefaultNamespace("iron"), Items.BUCKET, Items.WATER_BUCKET, Items.LAVA_BUCKET, Items.POWDER_SNOW_BUCKET);
+		BucketCompatibility.registerBucketGroup(Identifier.withDefaultNamespace("iron"), Items.BUCKET, Items.WATER_BUCKET, Items.LAVA_BUCKET, Items.POWDER_SNOW_BUCKET);
 
 		FluidCompatibility.addCauldronSupport(Fluids.WATER, Blocks.WATER_CAULDRON, SoundEvents.BUCKET_FILL, SoundEvents.BUCKET_EMPTY);
 		FluidCompatibility.addCauldronSupport(Fluids.LAVA, Blocks.LAVA_CAULDRON, SoundEvents.BUCKET_FILL_LAVA, SoundEvents.BUCKET_EMPTY_LAVA);

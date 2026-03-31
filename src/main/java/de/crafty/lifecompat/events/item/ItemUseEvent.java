@@ -3,7 +3,7 @@ package de.crafty.lifecompat.events.item;
 import de.crafty.lifecompat.LifeCompat;
 import de.crafty.lifecompat.api.event.Event;
 import de.crafty.lifecompat.api.event.EventCallback;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +14,7 @@ public class ItemUseEvent extends Event<ItemUseEvent.Callback> {
 
 
     public ItemUseEvent() {
-        super(ResourceLocation.fromNamespaceAndPath(LifeCompat.MODID, "item_use"));
+        super(Identifier.fromNamespaceAndPath(LifeCompat.MODID, "item_use"));
     }
 
     public static class Callback implements EventCallback {

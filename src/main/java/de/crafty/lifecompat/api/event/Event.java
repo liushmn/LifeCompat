@@ -1,20 +1,20 @@
 package de.crafty.lifecompat.api.event;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.LinkedList;
 
 public abstract class Event<T extends EventCallback> {
 
-    private final ResourceLocation id;
+    private final Identifier id;
     private final LinkedList<EventListener<T>> listeners;
 
-    public Event(ResourceLocation id) {
+    public Event(Identifier id) {
         this.id = id;
         this.listeners = new LinkedList<>();
     }
 
-    public ResourceLocation eventId(){
+    public Identifier eventId(){
         return this.id;
     }
 

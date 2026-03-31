@@ -14,14 +14,14 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
 
-    public static final ResourceLocation IO_LOCATION = ResourceLocation.fromNamespaceAndPath(LifeCompat.MODID, "textures/entity/machines/energy_io.png");
+    public static final Identifier IO_LOCATION = Identifier.fromNamespaceAndPath(LifeCompat.MODID, "textures/entity/machines/energy_io.png");
 
     protected final ModelPart noneModel, inputModel, outputModel, ioModel;
 

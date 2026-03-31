@@ -146,6 +146,7 @@ public abstract class BaseEnergyCable extends BaseEntityBlock {
         super.onPlace(blockState, level, blockPos, oldState, bl);
     }
 
+
     @Override
     protected void onRemove(BlockState oldState, Level level, BlockPos blockPos, BlockState newState, boolean bl) {
         if (oldState.is(newState.getBlock()) || level.isClientSide()) {
