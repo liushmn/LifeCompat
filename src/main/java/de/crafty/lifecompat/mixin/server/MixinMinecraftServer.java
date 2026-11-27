@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInfo;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -19,17 +20,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MinecraftServer.class)
-public abstract class   MixinMinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, ChunkIOErrorReporter, CommandSource, AutoCloseable {
+public abstract class MixinMinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, ChunkIOErrorReporter, CommandSource, AutoCloseable {
+
     @Shadow public abstract boolean isDedicatedServer();
 
-    public MixinMinecraftServer(String string) {
-        super(string);
+
+    public MixinMinecraftServer(String name, boolean propagatesCrashes) {
+        super(name, propagatesCrashes);
     }
 
 
     @Inject(method = "setInitialSpawn", at = @At("RETURN"))
-    private static void hookIntoSpawnGen(ServerLevel world, ServerLevelData levelData, boolean bonusChest, boolean debugWorld, CallbackInfo ci){
-        EventManager.callEvent(BaseEvents.WORLD_STARTUP, new WorldStartupEvent.Callback(world, levelData));
+    private static void hookIntoSpawnGen(ServerLevel level, ServerLevelData levelData, boolean spawnBonusChest, boolean isDebug, LevelLoadListener levelLoadListener, CallbackInfo ci){
+        EventManager.callEvent(BaseEvents.WORLD_STARTUP, new WorldStartupEvent.Callback(level, levelData));
     }
 
     @Inject(method = "runServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;buildServerStatus()Lnet/minecraft/network/protocol/status/ServerStatus;", shift = At.Shift.AFTER))

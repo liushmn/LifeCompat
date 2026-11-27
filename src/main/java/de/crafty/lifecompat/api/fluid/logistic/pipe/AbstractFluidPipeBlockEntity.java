@@ -7,8 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -23,7 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -248,6 +249,15 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
         return changed;
     }
 
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+
+        if(this.hasLevel() && this.getLevel().isClientSide())
+            this.onDestroyed();
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, AbstractFluidPipeBlockEntity blockEntity) {
         if (level.isClientSide())
             return;
@@ -386,19 +396,16 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void saveAdditional(ValueOutput output) {
 
-        tag.putString("fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
-        tag.putInt("buffer", this.buffer);
-        tag.putInt("bufferCapacity", this.bufferCapacity);
-
-        CompoundTag transferModeTag = new CompoundTag();
+        output.putString("fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
+        output.putInt("buffer", this.buffer);
+        output.putInt("bufferCapacity", this.bufferCapacity);
 
         for (Direction direction : Direction.values()) {
-            transferModeTag.putString(direction.name().toLowerCase(), this.transferModes.getOrDefault(direction, TransferMode.NONE).name());
+            output.child("transferModes").putString(direction.name().toLowerCase(), this.transferModes.getOrDefault(direction, TransferMode.NONE).name());
         }
 
-        tag.put("transferModes", transferModeTag);
 
         CompoundTag currentChunkStateTag = new CompoundTag();
 
@@ -406,89 +413,81 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
             currentChunkStateTag.putBoolean(direction.name().toLowerCase(), currentlyLoaded);
         });
 
-        ListTag extractionTargetTagList = new ListTag();
+        ValueOutput.ValueOutputList extractionTargetTagList = output.childrenList("extractionTargets");
 
         this.fluidExtractionTargets.forEach(fluidContainerTarget -> {
-            CompoundTag fluidExtractionTag = new CompoundTag();
+            ValueOutput fluidExtractionTag = extractionTargetTagList.addChild();
             fluidExtractionTag.putLong("pos", fluidContainerTarget.pos().asLong());
             fluidExtractionTag.putString("side", fluidContainerTarget.pipeSide().name());
-            extractionTargetTagList.add(fluidExtractionTag);
         });
-        tag.put("extractionTargets", extractionTargetTagList);
 
-        ListTag insertionTargetTagList = new ListTag();
+        ValueOutput.ValueOutputList insertionTargetTagList = output.childrenList("insertionTargets");
 
         this.fluidInsertionTargets.forEach(fluidContainerTarget -> {
-            CompoundTag fluidInsertionTag = new CompoundTag();
+            ValueOutput fluidInsertionTag = insertionTargetTagList.addChild();
             fluidInsertionTag.putLong("pos", fluidContainerTarget.pos().asLong());
             fluidInsertionTag.putString("side", fluidContainerTarget.pipeSide().name());
-            insertionTargetTagList.add(fluidInsertionTag);
         });
-        tag.put("insertionTargets", insertionTargetTagList);
 
-        ListTag insertionQueueTagList = new ListTag();
+        ValueOutput.ValueOutputList insertionQueueTagList = output.childrenList("insertionQueue");
 
         this.fluidInsertionQueue.forEach(fluidContainerTarget -> {
-            CompoundTag fluidInsertionTag = new CompoundTag();
+            ValueOutput fluidInsertionTag = insertionQueueTagList.addChild();
             fluidInsertionTag.putLong("pos", fluidContainerTarget.pos().asLong());
             fluidInsertionTag.putString("side", fluidContainerTarget.pipeSide().name());
-            insertionQueueTagList.add(fluidInsertionTag);
         });
-        tag.put("insertionQueue", insertionQueueTagList);
 
-        tag.putBoolean("initialized", this.initialized);
-        tag.putLong("lastTick", this.lastTick);
-        tag.putInt("emptyTick", this.emptyTick);
+        output.putBoolean("initialized", this.initialized);
+        output.putLong("lastTick", this.lastTick);
+        output.putInt("emptyTick", this.emptyTick);
     }
+
+
 
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void loadAdditional(ValueInput input) {
 
-        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(tag.getString("fluid")));
+        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", "")));
 
-        this.buffer = tag.getInt("buffer");
-        this.bufferCapacity = tag.getInt("bufferCapacity");
+        this.buffer = input.getIntOr("buffer", 0);
+        this.bufferCapacity = input.getIntOr("bufferCapacity", 0);
 
 
         this.transferModes.clear();
-        CompoundTag transferModeTag = tag.getCompound("transferModes");
-        transferModeTag.getAllKeys().forEach(side -> {
-            this.transferModes.put(Direction.valueOf(side.toUpperCase()), TransferMode.valueOf(transferModeTag.getString(side)));
+        ValueInput transferMode = input.childOrEmpty("transferModes");
+        transferMode.keySet().forEach(side -> {
+            this.transferModes.put(Direction.valueOf(side.toUpperCase()), TransferMode.valueOf(transferMode.getStringOr(side, "")));
         });
 
         this.currentChunkStates.clear();
-        CompoundTag currentChunkStateTag = tag.getCompound("currentChunkStates");
-        currentChunkStateTag.getAllKeys().forEach(side -> {
-            this.currentChunkStates.put(Direction.valueOf(side.toUpperCase()), currentChunkStateTag.getBoolean(side));
+        ValueInput currentChunkState = input.childOrEmpty("currentChunkStates");
+        currentChunkState.keySet().forEach(side -> {
+            this.currentChunkStates.put(Direction.valueOf(side.toUpperCase()), currentChunkState.getBooleanOr(side, false));
         });
 
         this.fluidExtractionTargets.clear();
-        ListTag extractionTargetTagList = tag.getList("extractionTargets", Tag.TAG_COMPOUND);
-        extractionTargetTagList.forEach(tag1 -> {
-            CompoundTag extractionTag = (CompoundTag) tag1;
-            this.fluidExtractionTargets.add(new FluidContainerTarget(BlockPos.of(extractionTag.getLong("pos")), Direction.valueOf(extractionTag.getString("side"))));
+        ValueInput.ValueInputList extractionTargetList = input.childrenListOrEmpty("extractionTargets");
+        extractionTargetList.forEach(input1 -> {
+            this.fluidExtractionTargets.add(new FluidContainerTarget(BlockPos.of(input1.getLongOr("pos", 0)), Direction.valueOf(input1.getStringOr("side", ""))));
         });
 
         this.fluidInsertionTargets.clear();
-        ListTag insertionTargetTagList = tag.getList("insertionTargets", Tag.TAG_COMPOUND);
-        insertionTargetTagList.forEach(tag1 -> {
-            CompoundTag insertionTag = (CompoundTag) tag1;
-            this.fluidInsertionTargets.add(new FluidContainerTarget(BlockPos.of(insertionTag.getLong("pos")), Direction.valueOf(insertionTag.getString("side"))));
+        ValueInput.ValueInputList insertionTargetList = input.childrenListOrEmpty("insertionTargets");
+        insertionTargetList.forEach(input1 -> {
+            this.fluidInsertionTargets.add(new FluidContainerTarget(BlockPos.of(input1.getLongOr("pos", 0)), Direction.valueOf(input1.getStringOr("side", ""))));
         });
 
         this.fluidInsertionQueue.clear();
-        ListTag insertionQueueTagList = tag.getList("insertionQueue", Tag.TAG_COMPOUND);
-        insertionQueueTagList.forEach(tag1 -> {
-            CompoundTag insertionTag = (CompoundTag) tag1;
-            this.fluidInsertionQueue.add(new FluidContainerTarget(BlockPos.of(insertionTag.getLong("pos")), Direction.valueOf(insertionTag.getString("side"))));
+        ValueInput.ValueInputList insertionQueueList = input.childrenListOrEmpty("insertionQueue");
+        insertionQueueList.forEach(input1 -> {
+            this.fluidInsertionQueue.add(new FluidContainerTarget(BlockPos.of(input1.getLongOr("pos", 0)), Direction.valueOf(input1.getStringOr("side", ""))));
         });
 
-        this.initialized = tag.getBoolean("initialized");
-        this.lastTick = tag.getLong("lastTick");
-        this.emptyTick = tag.getInt("emptyTick");
+        this.initialized = input.getBooleanOr("initialized", false);
+        this.lastTick = input.getLongOr("lastTick", 0);
+        this.emptyTick = input.getIntOr("emptyTick", -1);
     }
-
 
     @Override
     public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
@@ -496,9 +495,9 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
+        this.saveCustomOnly(provider);
         return tag;
     }
 

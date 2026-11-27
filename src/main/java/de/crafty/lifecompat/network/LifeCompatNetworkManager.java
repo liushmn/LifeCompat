@@ -11,7 +11,7 @@ public class LifeCompatNetworkManager {
 
     public static void registerNetworkPackets(){
 
-        PayloadTypeRegistry.playS2C().register(LifeCompatSetMenuPositionPayload.ID, LifeCompatSetMenuPositionPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(LifeCompatSetMenuPositionPayload.ID, LifeCompatSetMenuPositionPayload.CODEC);
 
     }
 

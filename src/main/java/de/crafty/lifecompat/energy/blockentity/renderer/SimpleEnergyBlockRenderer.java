@@ -10,16 +10,17 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
+public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity, S extends BlockEntityRenderState> implements BlockEntityRenderer<T, S> {
 
     public static final Identifier IO_LOCATION = Identifier.fromNamespaceAndPath(LifeCompat.MODID, "textures/entity/machines/energy_io.png");
 
@@ -31,9 +32,6 @@ public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity> implement
         this.outputModel = ctx.bakeLayer(LifeCompatModelLayers.ENERGY_IO_OUTPUT).getChild("main");
         this.ioModel = ctx.bakeLayer(LifeCompatModelLayers.ENERGY_IO_IO).getChild("main");
     }
-
-    @Override
-    public abstract void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay);
 
 
     protected void renderIOSideCentered(BlockState state, Direction side, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay){
@@ -63,7 +61,7 @@ public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity> implement
         this.translateByDirection(side, poseStack);
         poseStack.translate(x, y, -0.000125F);
 
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(IO_LOCATION));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.entitySolid(IO_LOCATION));
 
         if(mode == BaseEnergyBlock.IOMode.NONE)
             this.noneModel.render(poseStack, vertexConsumer, light, overlay);

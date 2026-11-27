@@ -20,7 +20,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -202,7 +205,7 @@ public abstract class AbstractEnergyCableBlockEntity extends BlockEntity impleme
         if (trackedNetworks.isEmpty() && !exclude.contains(this.getBlockPos()))
             trackedNetworks.put(this.getBlockPos(), List.of(this.getBlockPos()));
 
-        ChunkPos chunkPos = new ChunkPos(this.getBlockPos());
+        ChunkPos chunkPos = new ChunkPos(this.getBlockPos().getX(), this.getBlockPos().getZ());
 
         trackedNetworks.forEach((pos, cableList) -> {
             DeviceData[][] devices = this.trackDevices(level, cableList);
@@ -280,7 +283,7 @@ public abstract class AbstractEnergyCableBlockEntity extends BlockEntity impleme
         this.setLastTick(lastTick);
 
         //Update chunkData for cables in same chunk as sender
-        if (new ChunkPos(this.getBlockPos()).equals(srcChunk)) {
+        if (new ChunkPos(this.getBlockPos().getX(), this.getBlockPos().getZ()).equals(srcChunk)) {
 
             //Only update attached Chunk Data when it's relevant for the cable
             attachedChunkData.forEach((side, loaded) -> {
@@ -390,51 +393,64 @@ public abstract class AbstractEnergyCableBlockEntity extends BlockEntity impleme
         this.setChanged();
     }
 
+
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
 
-        tag.putInt("energy", this.energy);
-        tag.putInt("capacity", this.energyCapacity);
-        tag.putInt("ticksUncharged", this.ticksUncharged);
+        if(this.hasLevel() && this.getLevel().isClientSide())
+            return;
 
-        tag.putBoolean("bufferUnlocked", this.bufferUnlocked);
-
-        tag.putLong("lastTick", this.getLastTick());
-        tag.putString("attachedChunkData", this.encodeChunkData());
-
-        tag.putString("connectedConsumers", this.encodeDeviceData(this.connectedConsumers));
-        tag.putString("connectedContainers", this.encodeDeviceData(this.connectedContainers));
-        tag.putString("connectedProviders", this.encodeDeviceData(this.connectedProviders));
-
-        tag.putString("transferQueue", this.encodeDeviceData(this.transferQueue));
+        this.onDestroyed();
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        this.energy = tag.getInt("energy");
-        this.energyCapacity = tag.getInt("capacity");
-        this.ticksUncharged = tag.getInt("ticksUncharged");
+        output.putInt("energy", this.energy);
+        output.putInt("capacity", this.energyCapacity);
+        output.putInt("ticksUncharged", this.ticksUncharged);
 
-        this.bufferUnlocked = tag.getBoolean("bufferUnlocked");
+        output.putBoolean("bufferUnlocked", this.bufferUnlocked);
 
-        this.lastTick = tag.getLong("lastTick");
-        this.attachedChunkData = this.decodeChunkData(tag.getString("attachedChunkData"));
+        output.putLong("lastTick", this.getLastTick());
+        output.putString("attachedChunkData", this.encodeChunkData());
 
-        this.connectedConsumers = this.decodeDeviceData(tag.getString("connectedConsumers"));
-        this.connectedContainers = this.decodeDeviceData(tag.getString("connectedContainers"));
-        this.connectedProviders = this.decodeDeviceData(tag.getString("connectedProviders"));
+        output.putString("connectedConsumers", this.encodeDeviceData(this.connectedConsumers));
+        output.putString("connectedContainers", this.encodeDeviceData(this.connectedContainers));
+        output.putString("connectedProviders", this.encodeDeviceData(this.connectedProviders));
 
-        this.transferQueue = this.decodeDeviceData(tag.getString("transferQueue"));
+        output.putString("transferQueue", this.encodeDeviceData(this.transferQueue));
     }
+
+
+    @Override
+    protected void loadAdditional(@NonNull ValueInput input) {
+        super.loadAdditional(input);
+
+        this.energy = input.getIntOr("energy", 0);
+        this.energyCapacity = input.getIntOr("capacity", 0);
+        this.ticksUncharged = input.getIntOr("ticksUncharged", -1);
+
+        this.bufferUnlocked = input.getBooleanOr("bufferUnlocked", false);
+
+        this.lastTick = input.getLongOr("lastTick", -1);
+        this.attachedChunkData = this.decodeChunkData(input.getStringOr("attachedChunkData", ""));
+
+        this.connectedConsumers = this.decodeDeviceData(input.getStringOr("connectedConsumers", ""));
+        this.connectedContainers = this.decodeDeviceData(input.getStringOr("connectedContainers", ""));
+        this.connectedProviders = this.decodeDeviceData(input.getStringOr("connectedProviders", ""));
+
+        this.transferQueue = this.decodeDeviceData(input.getStringOr("transferQueue", ""));
+    }
+
 
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
+        //this.saveAdditional(tag, provider);
         return tag;
     }
 

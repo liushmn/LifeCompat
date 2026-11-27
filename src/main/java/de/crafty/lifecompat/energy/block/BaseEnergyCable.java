@@ -147,20 +147,6 @@ public abstract class BaseEnergyCable extends BaseEntityBlock {
     }
 
 
-    @Override
-    protected void onRemove(BlockState oldState, Level level, BlockPos blockPos, BlockState newState, boolean bl) {
-        if (oldState.is(newState.getBlock()) || level.isClientSide()) {
-            super.onRemove(oldState, level, blockPos, newState, bl);
-            return;
-        }
-
-        if (level.getBlockEntity(blockPos) instanceof AbstractEnergyCableBlockEntity cable)
-            cable.onDestroyed();
-
-        super.onRemove(oldState, level, blockPos, newState, bl);
-
-    }
-
     public enum ConnectionState implements StringRepresentable {
         NONE,
         TRANSFER,

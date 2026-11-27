@@ -7,7 +7,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -110,41 +113,18 @@ public abstract class BaseEnergyBlock extends BaseEntityBlock {
         EnumProperty<IOMode> sideMode = BaseEnergyBlock.calculateIOSide(facing, side);
         if (sideMode != null && blockState.hasProperty(sideMode)) {
             IOMode next = blockState.getValue(sideMode).next(this);
-            player.displayClientMessage(
+            player.sendOverlayMessage(
                     Component.translatable("energy.lifecompat.io." + sideMode.getName())
                             .append(": ")
                             .withStyle(ChatFormatting.GRAY)
-                            .append(Component.translatable("energy.lifecompat.io." + next.getSerializedName()).withStyle(ChatFormatting.BLUE)),
-                    true);
+                            .append(Component.translatable("energy.lifecompat.io." + next.getSerializedName()).withStyle(ChatFormatting.BLUE))
+            );
 
             level.setBlock(blockPos, blockState.setValue(sideMode, next), Block.UPDATE_ALL);
             return true;
         }
 
         return false;
-    }
-
-    @Override
-    protected @NotNull List<ItemStack> getDrops(BlockState blockState, LootParams.Builder builder) {
-        List<ItemStack> drops = super.getDrops(blockState, builder);
-        BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-
-        BlockState state = builder.getOptionalParameter(LootContextParams.BLOCK_STATE);
-        drops.forEach(stack -> {
-            if (stack.is(this.asItem()) && blockEntity != null)
-                BlockItem.setBlockEntityData(stack, blockEntity.getType(), blockEntity.saveCustomOnly(blockEntity.getLevel().registryAccess()));
-
-            if (state != null)
-                stack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, properties -> {
-                    for (EnumProperty<IOMode> property : IO_MODE_PROPERTIES) {
-                        if (state.hasProperty(property))
-                            properties = properties.with(property, state.getValue(property));
-
-                    }
-                    return properties;
-                });
-        });
-        return drops;
     }
 
     public enum IOMode implements StringRepresentable {
@@ -243,32 +223,17 @@ public abstract class BaseEnergyBlock extends BaseEntityBlock {
         return modeProp == null || !state.hasProperty(modeProp) ? IOMode.NONE : state.getValue(modeProp);
     }
 
-    @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        if(!this.showEnergyTooltip())
-            return;
-
-        CustomData data = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-        CompoundTag tag = data == null ? new CompoundTag() : data.copyTag();
-
-        int energy = 0;
-
-        if (tag.contains("energy"))
-            energy = tag.getInt("energy");
-
-
-        list.add(Component.translatable("energy.lifecompat.stored." + this.getEnergyBlockType().name().toLowerCase())
-                .append(": ")
-                .append(Component.literal(EnergyUnitConverter.formatRaw(energy)))
-                .append("/").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(EnergyUnitConverter.format(this.getCapacity())).withStyle(ChatFormatting.RED))
-        );
-    }
-
 
     public enum Type {
         CONSUMER,
         PROVIDER,
-        CONTAINER
+        CONTAINER;
+
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, Type> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8,
+                Type::name,
+                Type::valueOf
+        );
     }
 }

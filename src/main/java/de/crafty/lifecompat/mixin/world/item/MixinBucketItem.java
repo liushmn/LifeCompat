@@ -37,7 +37,7 @@ public abstract class MixinBucketItem extends Item implements DispensibleContain
     private void injectCompat(Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack used = player.getItemInHand(interactionHand);
         BlockHitResult blockHitResult = getPlayerPOVHitResult(
-                level, player, ((BucketItem) (Object) this).content == Fluids.EMPTY ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE
+                level, player, ((BucketItem) (Object) this).getContent() == Fluids.EMPTY ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE
         );
 
         BlockPos blockPos = blockHitResult.getBlockPos();
@@ -56,7 +56,7 @@ public abstract class MixinBucketItem extends Item implements DispensibleContain
                 filled = bucketPickup.pickupBlock(player, level, blockPos, blockState);
 
                 if (filled.getItem() instanceof BucketItem)
-                    filled = BucketCompatibility.getFilledBucket((BucketItem) used.getItem(), ((BucketItem) filled.getItem()).content);
+                    filled = BucketCompatibility.getFilledBucket((BucketItem) used.getItem(), ((BucketItem) filled.getItem()).getContent());
 
                 if (filled.getItem() instanceof SolidBucketItem)
                     filled = BucketCompatibility.getFilledBucket((BucketItem) used.getItem(), ((SolidBucketItem) filled.getItem()).getBlock());
@@ -68,7 +68,7 @@ public abstract class MixinBucketItem extends Item implements DispensibleContain
                 bucketPickup.getPickupSound().ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
                 level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
                 ItemStack itemStack3 = ItemUtils.createFilledResult(used, player, filled);
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer) player, filled);
                 }
 

@@ -35,7 +35,7 @@ public abstract class MixinEntity {
             return;
 
         this.setSharedFlag(FLAG_SHIFT_KEY_DOWN, sneaking);
-        EventManager.callEvent(BaseEvents.PLAYER_TOGGLE_SNEAK, new PlayerToggleSneakEvent.Callback(player, player.serverLevel()));
+        EventManager.callEvent(BaseEvents.PLAYER_TOGGLE_SNEAK, new PlayerToggleSneakEvent.Callback(player, player.level()));
         ci.cancel();
     }
 
@@ -47,7 +47,7 @@ public abstract class MixinEntity {
         }
 
         player.setPosRaw(x, y, z);
-        EventManager.callEvent(BaseEvents.PLAYER_MOVE, new PlayerMoveEvent.Callback(player, player.serverLevel(), new Vec3(player.xo, player.yo, player.zo), player.position()));
+        EventManager.callEvent(BaseEvents.PLAYER_MOVE, new PlayerMoveEvent.Callback(player, player.level(), new Vec3(player.xo, player.yo, player.zo), player.position()));
     }
 
     @Inject(method = "remove", at = @At("HEAD"))

@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -117,28 +119,28 @@ public abstract class AbstractFluidContainerBlockEntity extends BlockEntity impl
 
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void saveAdditional(ValueOutput output) {
 
-        tag.putString("fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
+        output.putString("fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
 
-        tag.putInt("volume", this.getVolume());
-        tag.putInt("fluidCapacity", this.getFluidCapacity());
+        output.putInt("volume", this.getVolume());
+        output.putInt("fluidCapacity", this.getFluidCapacity());
     }
 
+
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void loadAdditional(ValueInput input) {
 
-        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(tag.getString("fluid")));
 
-        this.volume = tag.getInt("volume");
-        this.fluidCapacity = tag.getInt("fluidCapacity");
+        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", "")));
+
+        this.volume = input.getIntOr("volume", 0);
+        this.fluidCapacity = input.getIntOr("fluidCapacity", 0);
     }
 
     @Override
     public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
-        return tag;
+        return this.saveCustomOnly(provider);
     }
 
     @Override

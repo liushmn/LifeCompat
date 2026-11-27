@@ -133,19 +133,8 @@ public abstract class BaseFluidPipeBlock extends BaseEntityBlock {
     }
 
 
-    @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState newState, boolean bl) {
-        if (blockState.is(newState.getBlock()) || level.isClientSide()) {
-            super.onRemove(blockState, level, blockPos, newState, bl);
-            return;
-        }
 
 
-        if (level.getBlockEntity(blockPos) instanceof AbstractFluidPipeBlockEntity pipe)
-            pipe.onDestroyed();
-
-        super.onRemove(blockState, level, blockPos, newState, bl);
-    }
 
 
     public enum ConnectionState implements StringRepresentable {

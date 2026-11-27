@@ -4,10 +4,14 @@ import de.crafty.lifecompat.api.energy.IEnergyConsumer;
 import de.crafty.lifecompat.api.energy.IEnergyHolder;
 import de.crafty.lifecompat.api.energy.IEnergyProvider;
 import de.crafty.lifecompat.api.energy.provider.AbstractEnergyProvider;
+import de.crafty.lifecompat.component.LCDataComponents;
 import de.crafty.lifecompat.energy.block.BaseEnergyBlock;
+import de.crafty.lifecompat.energy.component.StoredEnergy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -18,6 +22,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,6 +45,20 @@ public abstract class AbstractEnergyContainer extends BlockEntity implements IEn
 
     //Returns the standard energy capacity
 
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(LCDataComponents.STORED_ENERGY, new StoredEnergy(BaseEnergyBlock.Type.CONSUMER, this.energy, this.energyCapacity, true));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        StoredEnergy storedEnergy = components.getOrDefault(LCDataComponents.STORED_ENERGY, new StoredEnergy(BaseEnergyBlock.Type.CONSUMER, 0, 0, true));
+        this.setStoredEnergy(storedEnergy.energy());
+        this.setEnergyCapacity(storedEnergy.capacity());
+    }
 
     @Override
     public int getEnergyCapacity() {
@@ -153,22 +173,20 @@ public abstract class AbstractEnergyContainer extends BlockEntity implements IEn
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        tag.putInt("energy", this.energy);
-        tag.putInt("energyCapacity", this.energyCapacity);
+    protected void saveAdditional(ValueOutput output) {
+        output.putInt("energy", this.energy);
+        output.putInt("energyCapacity", this.energyCapacity);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        this.energy = tag.getInt("energy");
-        this.energyCapacity = tag.getInt("energyCapacity");
+    protected void loadAdditional(ValueInput input) {
+        this.energy = input.getIntOr("energy", 0);
+        this.energyCapacity = input.getIntOr("energyCapacity", 0);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
-        return tag;
+        return this.saveCustomOnly(provider);
     }
 
     @Nullable

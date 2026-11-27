@@ -53,7 +53,7 @@ public abstract class BaseFluidContainerBlock extends BaseEntityBlock implements
         if (!(stack.getItem() instanceof BucketItem bucket) || !(level.getBlockEntity(blockPos) instanceof IFluidContainer fluidContainer))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-        if (bucket.content == Fluids.EMPTY) {
+        if (bucket.getContent() == Fluids.EMPTY) {
             ItemStack filled = BucketCompatibility.getFilledBucket(bucket, fluidContainer.getFluid());
 
             if (this.allowBucketFill(blockState)) {
@@ -70,17 +70,17 @@ public abstract class BaseFluidContainerBlock extends BaseEntityBlock implements
             return InteractionResult.SUCCESS;
         }
 
-        if (bucket.content == fluidContainer.getFluid() || fluidContainer.getFluid() == Fluids.EMPTY) {
+        if (bucket.getContent() == fluidContainer.getFluid() || fluidContainer.getFluid() == Fluids.EMPTY) {
             ItemStack emptyBucket = BucketCompatibility.getEmptyBucket(bucket);
             if (emptyBucket.isEmpty())
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
 
             if (this.allowBucketEmpty(blockState) && fluidContainer.getFluidCapacity() > fluidContainer.getVolume()) {
 
-                this.getBucketEmptySound(bucket.content, level, blockPos, blockState).ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
+                this.getBucketEmptySound(bucket.getContent(), level, blockPos, blockState).ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
 
                 if (!level.isClientSide()){
-                    fluidContainer.fillWithLiquid((ServerLevel) level, blockPos, blockState, bucket.content, FluidUnitConverter.buckets(1.0F));
+                    fluidContainer.fillWithLiquid((ServerLevel) level, blockPos, blockState, bucket.getContent(), FluidUnitConverter.buckets(1.0F));
                     player.setItemInHand(interactionHand, ItemUtils.createFilledResult(stack, player, emptyBucket));
                 }
 

@@ -11,6 +11,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,19 +112,19 @@ public abstract class SimpleEnergyCableBlockEntity extends AbstractEnergyContain
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        tag.putBoolean("charged", this.charged);
-        tag.putInt("ticksUncharged", this.ticksUncharged);
+        output.putBoolean("charged", this.charged);
+        output.putInt("ticksUncharged", this.ticksUncharged);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        this.charged = tag.getBoolean("charged");
-        this.ticksUncharged = tag.getInt("ticksUncharged");
+        this.charged = input.getBooleanOr("charged", false);
+        this.ticksUncharged = input.getIntOr("ticksUncharged", 0);
     }
 
     private static int trackSystemEnergy(Level level, BlockPos pos) {

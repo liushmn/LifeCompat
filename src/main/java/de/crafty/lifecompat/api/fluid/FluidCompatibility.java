@@ -2,6 +2,7 @@ package de.crafty.lifecompat.api.fluid;
 
 import de.crafty.lifecompat.LifeCompat;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
@@ -30,8 +31,8 @@ public class FluidCompatibility {
     /**
      * All Interaction Maps for all Cauldrons that support fluids mapped with its fluid type
      */
-    private static final LinkedHashMap<Fluid, CauldronInteraction.InteractionMap> CAULDRON_INTERACTION_MAPS = new LinkedHashMap<>();
-    private static final LinkedHashMap<Block, CauldronInteraction.InteractionMap> SOLID_CAULDRON_INTERACTION_MAPS = new LinkedHashMap<>();
+    private static final LinkedHashMap<Fluid, CauldronInteraction.Dispatcher> CAULDRON_INTERACTION_MAPS = new LinkedHashMap<>();
+    private static final LinkedHashMap<Block, CauldronInteraction.Dispatcher> SOLID_CAULDRON_INTERACTION_MAPS = new LinkedHashMap<>();
 
     /**
      * When a mod would like to have cauldron support for their liquid they have to call this function
@@ -56,19 +57,19 @@ public class FluidCompatibility {
     }
 
 
-    public static CauldronInteraction.InteractionMap getCauldronInteractionMap(Fluid fluid) {
+    public static CauldronInteraction.Dispatcher getCauldronInteractionMap(Fluid fluid) {
         if (CAULDRON_INTERACTION_MAPS.containsKey(fluid))
             return CAULDRON_INTERACTION_MAPS.get(fluid);
 
-        CAULDRON_INTERACTION_MAPS.put(fluid, CauldronInteraction.newInteractionMap(BuiltInRegistries.FLUID.getKey(fluid).toString()));
+        CAULDRON_INTERACTION_MAPS.put(fluid, CauldronInteractions.newDispatcher(BuiltInRegistries.FLUID.getKey(fluid).toString()));
         return CAULDRON_INTERACTION_MAPS.get(fluid);
     }
 
-    public static CauldronInteraction.InteractionMap getCauldronInteractionMap(Block block) {
+    public static CauldronInteraction.Dispatcher getCauldronInteractionMap(Block block) {
         if (SOLID_CAULDRON_INTERACTION_MAPS.containsKey(block))
             return SOLID_CAULDRON_INTERACTION_MAPS.get(block);
 
-        SOLID_CAULDRON_INTERACTION_MAPS.put(block, CauldronInteraction.newInteractionMap(BuiltInRegistries.BLOCK.getKey(block).toString()));
+        SOLID_CAULDRON_INTERACTION_MAPS.put(block, CauldronInteractions.newDispatcher(BuiltInRegistries.BLOCK.getKey(block).toString()));
         return SOLID_CAULDRON_INTERACTION_MAPS.get(block);
     }
 
@@ -95,10 +96,10 @@ public class FluidCompatibility {
                 Item.BY_BLOCK.put(cauldronInfo.cauldron(), Items.CAULDRON);
         });
 
-        CAULDRON_INTERACTION_MAPS.put(Fluids.LAVA, CauldronInteraction.LAVA);
-        CAULDRON_INTERACTION_MAPS.put(Fluids.WATER, CauldronInteraction.WATER);
-        CAULDRON_INTERACTION_MAPS.put(Fluids.EMPTY, CauldronInteraction.EMPTY);
-        SOLID_CAULDRON_INTERACTION_MAPS.put(Blocks.POWDER_SNOW, CauldronInteraction.POWDER_SNOW);
+        CAULDRON_INTERACTION_MAPS.put(Fluids.LAVA, CauldronInteractions.LAVA);
+        CAULDRON_INTERACTION_MAPS.put(Fluids.WATER, CauldronInteractions.WATER);
+        CAULDRON_INTERACTION_MAPS.put(Fluids.EMPTY, CauldronInteractions.EMPTY);
+        SOLID_CAULDRON_INTERACTION_MAPS.put(Blocks.POWDER_SNOW, CauldronInteractions.POWDER_SNOW);
 
 
         HashMap<Fluid, List<BucketItem>> fluidBuckets = new HashMap<>();
@@ -138,7 +139,7 @@ public class FluidCompatibility {
                     if (BucketCompatibility.isVanillaBucket(bucket) && FluidCompatibility.isVanillaFluid(cauldronFluid))
                         return;
 
-                    interaction.map().put(bucket, fill_cauldron);
+                    interaction.put(bucket, fill_cauldron);
                 });
             });
 
@@ -147,7 +148,7 @@ public class FluidCompatibility {
                     if(BucketCompatibility.isVanillaBucket(bucket) && FluidCompatibility.isVanillaBlock(cauldronBlock))
                         return;
 
-                    interaction.map().put(bucket, fill_cauldron);
+                    interaction.put(bucket, fill_cauldron);
                 });
             });
 
@@ -170,7 +171,7 @@ public class FluidCompatibility {
 
                         );
 
-                CAULDRON_INTERACTION_MAPS.get(fluid).map().put(bucketGroup.getEmptyBucket().getItem(), fill_bucket);
+                CAULDRON_INTERACTION_MAPS.get(fluid).put(bucketGroup.getEmptyBucket().getItem(), fill_bucket);
             });
 
             LifeCompat.LOGGER.info("Registered Cauldron support for fluid: {}", BuiltInRegistries.FLUID.getKey(fluid));
@@ -195,7 +196,7 @@ public class FluidCompatibility {
                     if (BucketCompatibility.isVanillaBucket(bucket) && FluidCompatibility.isVanillaBlock(cauldronBlock))
                         return;
 
-                    interaction.map().put(bucket, fill_cauldron);
+                    interaction.put(bucket, fill_cauldron);
                 });
             });
 
@@ -204,7 +205,7 @@ public class FluidCompatibility {
                    if(BucketCompatibility.isVanillaBucket(bucket) && FluidCompatibility.isVanillaFluid(cauldronFluid))
                        return;
 
-                   interaction.map().put(bucket, fill_cauldron);
+                   interaction.put(bucket, fill_cauldron);
                 });
             });
 
@@ -226,7 +227,7 @@ public class FluidCompatibility {
 
                         );
 
-                SOLID_CAULDRON_INTERACTION_MAPS.get(block).map().put(bucketGroup.getEmptyBucket().getItem(), fill_bucket);
+                SOLID_CAULDRON_INTERACTION_MAPS.get(block).put(bucketGroup.getEmptyBucket().getItem(), fill_bucket);
             });
 
             LifeCompat.LOGGER.info("Registered Cauldron support for block: {}", BuiltInRegistries.BLOCK.getKey(block));

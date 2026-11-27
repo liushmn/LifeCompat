@@ -3,6 +3,7 @@ package de.crafty.lifecompat.api.fluid;
 import de.crafty.lifecompat.LifeCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
@@ -94,7 +95,7 @@ public class BucketCompatibility {
         HashMap<Block, SolidBucketItem> solidCompat = new HashMap<>();
         for (Item bucket : buckets) {
             if (bucket instanceof BucketItem bucketItem) {
-                Fluid fluid = bucketItem.content;
+                Fluid fluid = bucketItem.getContent();
                 fluidCompat.put(fluid, bucketItem);
             }
             if (bucket instanceof SolidBucketItem solidBucket) {
@@ -222,7 +223,7 @@ public class BucketCompatibility {
                 if (blockState.getBlock() instanceof BucketPickup fluidDrainable) {
                     ItemStack itemStack = fluidDrainable.pickupBlock(null, worldAccess, blockPos, blockState);
                     if (itemStack.getItem() instanceof BucketItem bucketItem)
-                        itemStack = bucketGroup.getFilledBucket(bucketItem.content);
+                        itemStack = bucketGroup.getFilledBucket(bucketItem.getContent());
                     if (itemStack.getItem() instanceof SolidBucketItem)
                         itemStack = bucketGroup.getFilledBucket(((SolidBucketItem) itemStack.getItem()).getBlock());
 
@@ -248,7 +249,7 @@ public class BucketCompatibility {
 
 
     public static InteractionResult emptyBucket(Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack filledStack, BlockState blockState, SoundEvent soundEvent) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             Item item = filledStack.getItem();
             player.setItemInHand(interactionHand, ItemUtils.createFilledResult(filledStack, player, BucketCompatibility.getEmptyBucket(filledStack.getItem())));
             player.awardStat(Stats.FILL_CAULDRON);
@@ -265,7 +266,7 @@ public class BucketCompatibility {
         if (!predicate.test(blockState)) {
             return InteractionResult.PASS;
         } else {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 Item item = emptyStack.getItem();
                 player.setItemInHand(interactionHand, ItemUtils.createFilledResult(emptyStack, player, filledStack));
                 player.awardStat(Stats.USE_CAULDRON);
@@ -280,23 +281,23 @@ public class BucketCompatibility {
     }
 
     private static void registerCauldronLava(BucketItem bucketItem) {
-        CauldronInteraction.EMPTY.map().put(bucketItem, FILL_LAVA);
-        CauldronInteraction.WATER.map().put(bucketItem, FILL_LAVA);
-        CauldronInteraction.LAVA.map().put(bucketItem, FILL_LAVA);
-        CauldronInteraction.POWDER_SNOW.map().put(bucketItem, FILL_LAVA);
+        CauldronInteractions.EMPTY.put(bucketItem, FILL_LAVA);
+        CauldronInteractions.WATER.put(bucketItem, FILL_LAVA);
+        CauldronInteractions.LAVA.put(bucketItem, FILL_LAVA);
+        CauldronInteractions.POWDER_SNOW.put(bucketItem, FILL_LAVA);
     }
 
     private static void registerCauldronWater(BucketItem bucketItem) {
-        CauldronInteraction.EMPTY.map().put(bucketItem, FILL_WATER);
-        CauldronInteraction.WATER.map().put(bucketItem, FILL_WATER);
-        CauldronInteraction.LAVA.map().put(bucketItem, FILL_WATER);
-        CauldronInteraction.POWDER_SNOW.map().put(bucketItem, FILL_WATER);
+        CauldronInteractions.EMPTY.put(bucketItem, FILL_WATER);
+        CauldronInteractions.WATER.put(bucketItem, FILL_WATER);
+        CauldronInteractions.LAVA.put(bucketItem, FILL_WATER);
+        CauldronInteractions.POWDER_SNOW.put(bucketItem, FILL_WATER);
     }
 
     private static void registerCauldronPowderSnow(SolidBucketItem solidBucketItem) {
-        CauldronInteraction.EMPTY.map().put(solidBucketItem, FILL_POWDER_SNOW);
-        CauldronInteraction.WATER.map().put(solidBucketItem, FILL_POWDER_SNOW);
-        CauldronInteraction.LAVA.map().put(solidBucketItem, FILL_POWDER_SNOW);
-        CauldronInteraction.POWDER_SNOW.map().put(solidBucketItem, FILL_POWDER_SNOW);
+        CauldronInteractions.EMPTY.put(solidBucketItem, FILL_POWDER_SNOW);
+        CauldronInteractions.WATER.put(solidBucketItem, FILL_POWDER_SNOW);
+        CauldronInteractions.LAVA.put(solidBucketItem, FILL_POWDER_SNOW);
+        CauldronInteractions.POWDER_SNOW.put(solidBucketItem, FILL_POWDER_SNOW);
     }
 }

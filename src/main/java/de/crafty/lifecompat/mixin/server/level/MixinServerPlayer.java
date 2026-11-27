@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer extends Player {
     public MixinServerPlayer(Level level, BlockPos blockPos, float f, GameProfile gameProfile) {
-        super(level, blockPos, f, gameProfile);
+        super(level, gameProfile);
     }
 
     @Inject(method = "die", at = @At("HEAD"))
@@ -29,7 +29,7 @@ public abstract class MixinServerPlayer extends Player {
         EventManager.callEvent(BaseEvents.PLAYER_DEATH, new PlayerDeathEvent.Callback((ServerPlayer) (Object) this));
     }
 
-    @Redirect(method = "drop(Z)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;"))
+    @Redirect(method = "drop(Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;"))
     private ItemEntity hookIntoItemDropping(ServerPlayer instance, ItemStack itemStack, boolean spawnRandomly, boolean rememberOwner){
         ItemDropEvent.Callback callback = EventManager.callEvent(BaseEvents.ITEM_DROP, new ItemDropEvent.Callback(this, itemStack, spawnRandomly, rememberOwner));
         return instance.drop(callback.isCancelled() ? ItemStack.EMPTY : callback.getStack(), callback.isRandomSpawn(), callback.isRememberOwner());

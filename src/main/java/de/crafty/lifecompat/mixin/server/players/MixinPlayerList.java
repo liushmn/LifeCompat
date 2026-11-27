@@ -17,6 +17,6 @@ public abstract class MixinPlayerList {
 
     @Inject(method = "placeNewPlayer", at = @At("RETURN"))
     private void hookIntoPlayerJoin(Connection connection, ServerPlayer player, CommonListenerCookie clientData, CallbackInfo ci){
-        EventManager.callEvent(BaseEvents.PLAYER_ENTER_LEVEL, new PlayerEnterLevelEvent.Callback(player, player.serverLevel()));
+        EventManager.callEvent(BaseEvents.PLAYER_ENTER_LEVEL, new PlayerEnterLevelEvent.Callback(player, player.level()));
     }
 }
