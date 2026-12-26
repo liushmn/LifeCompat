@@ -1,15 +1,12 @@
 package de.crafty.lifecompat.api.fluid.logistic.pipe;
 
-import de.crafty.lifecompat.api.fluid.logistic.container.IFluidContainer;
 import de.crafty.lifecompat.api.fluid.logistic.container.IFluidContainerBlock;
-import de.crafty.lifecompat.energy.block.BaseEnergyCable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;

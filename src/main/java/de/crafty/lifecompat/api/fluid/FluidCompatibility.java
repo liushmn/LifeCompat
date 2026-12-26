@@ -89,8 +89,8 @@ public class FluidCompatibility {
         return SOLID_CAULDRON_SUPPORT.containsKey(block) ? SOLID_CAULDRON_SUPPORT.get(block).cauldron() : null;
     }
 
-    public static void bootstrap() {
 
+    public static void bootstrap() {
         CAULDRON_SUPPORT.forEach((fluid, cauldronInfo) -> {
             if(!FluidCompatibility.isVanillaFluid(fluid))
                 Item.BY_BLOCK.put(cauldronInfo.cauldron(), Items.CAULDRON);
@@ -154,7 +154,7 @@ public class FluidCompatibility {
 
 
             BucketCompatibility.BUCKET_GROUPS.forEach((groupId, bucketGroup) -> {
-                if (bucketGroup.getFilledBucket(fluid) == ItemStack.EMPTY)
+                if (!bucketGroup.isDefinedFor(fluid))
                     return;
 
                 CauldronInteraction fill_bucket = (blockState, level, blockPos, player, interactionHand, itemStack) ->
@@ -171,7 +171,7 @@ public class FluidCompatibility {
 
                         );
 
-                CAULDRON_INTERACTION_MAPS.get(fluid).put(bucketGroup.getEmptyBucket().getItem(), fill_bucket);
+                CAULDRON_INTERACTION_MAPS.get(fluid).put(bucketGroup.getEmptyBucketItem(), fill_bucket);
             });
 
             LifeCompat.LOGGER.info("Registered Cauldron support for fluid: {}", BuiltInRegistries.FLUID.getKey(fluid));
@@ -210,7 +210,7 @@ public class FluidCompatibility {
             });
 
             BucketCompatibility.BUCKET_GROUPS.forEach((groupId, bucketGroup) -> {
-                if (bucketGroup.getFilledBucket(block) == ItemStack.EMPTY)
+                if (!bucketGroup.isDefinedFor(block))
                     return;
 
                 CauldronInteraction fill_bucket = (blockState, level, blockPos, player, interactionHand, itemStack) ->
@@ -227,7 +227,7 @@ public class FluidCompatibility {
 
                         );
 
-                SOLID_CAULDRON_INTERACTION_MAPS.get(block).put(bucketGroup.getEmptyBucket().getItem(), fill_bucket);
+                SOLID_CAULDRON_INTERACTION_MAPS.get(block).put(bucketGroup.getEmptyBucketItem(), fill_bucket);
             });
 
             LifeCompat.LOGGER.info("Registered Cauldron support for block: {}", BuiltInRegistries.BLOCK.getKey(block));

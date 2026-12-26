@@ -72,7 +72,7 @@ public abstract class AbstractEnergyContainerScreen<T extends AbstractEnergyCont
         poseStack.translate(barX, barY);
         poseStack.scale(scale, scale);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENERGY_BAR, 0, 0, 0, 0, 152, 18, 256, 256);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENERGY_BAR, 0, 0, 0, 18 + (this.energyBarTick / 4.0F) * 18, 2 + Math.round(148 * this.getFillStatus()), 18, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENERGY_BAR, 0, 0, 0, 18 + (this.energyBarTick / 4) * 18, 2 + Math.round(148 * this.getFillStatus()), 18, 256, 256);
         poseStack.popMatrix();
 
         //Info Rndering
@@ -97,9 +97,9 @@ public abstract class AbstractEnergyContainerScreen<T extends AbstractEnergyCont
                 .append(Component.literal(EnergyUnitConverter.format(this.getEnergyCapacity())).withStyle(ChatFormatting.RED));
 
         poseStack.pushMatrix();
-        poseStack.translate(this.width / 2.0F - this.font.width(energy) / 2.0F * fontScale, infoY + (infoHeight / 2.0F - this.font.lineHeight / 2.0F * fontScale) + 0.5F);
+        poseStack.translate(guiGraphics.guiWidth() / 2.0F - this.font.width(energy) / 2.0F * fontScale, infoY + (infoHeight / 2.0F - this.font.lineHeight / 2.0F * fontScale) + 0.5F);
         poseStack.scale(fontScale, fontScale);
-        guiGraphics.text(this.font, energy, 0, 0, ChatFormatting.DARK_GRAY.getColor());
+        guiGraphics.text(this.font, energy, 0, 0, -1);
         poseStack.popMatrix();
     }
 }

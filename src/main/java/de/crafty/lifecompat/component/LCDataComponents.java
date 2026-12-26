@@ -9,10 +9,13 @@ import java.util.function.UnaryOperator;
 
 public class LCDataComponents {
 
-    public static final DataComponentType<StoredEnergy> STORED_ENERGY = register("storedEnergy", b -> b.persistent(StoredEnergy.CODEC).networkSynchronized(StoredEnergy.STREAM_CODEC).cacheEncoding());
+    public static final DataComponentType<StoredEnergy> STORED_ENERGY = register("stored_energy", b -> b.persistent(StoredEnergy.CODEC).networkSynchronized(StoredEnergy.STREAM_CODEC).cacheEncoding());
 
     private static <T> DataComponentType<T> register(final String id, final UnaryOperator<DataComponentType.Builder<T>> builder) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, (builder.apply(DataComponentType.builder())).build());
     }
 
+    public static void perform(){
+
+    }
 }

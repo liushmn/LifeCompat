@@ -129,10 +129,10 @@ public abstract class AbstractFluidEnergyContainerBlockEntity extends AbstractEn
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
 
-        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", "")));
+        this.fluid = input.contains("fluid") ? BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", ""))) : Fluids.EMPTY;
 
         this.volume = input.getIntOr("volume", 0);
-        this.fluidCapacity = input.getIntOr("fluidCapacity", 0);
+        this.fluidCapacity = input.getIntOr("fluidCapacity", this.fluidCapacity);
     }
 
 }

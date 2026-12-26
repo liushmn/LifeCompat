@@ -1,7 +1,6 @@
 package de.crafty.lifecompat.energy.blockentity.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import de.crafty.lifecompat.LifeCompat;
 import de.crafty.lifecompat.energy.block.BaseEnergyBlock;
@@ -9,16 +8,19 @@ import de.crafty.lifecompat.init.LifeCompatModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity, S extends BlockEntityRenderState> implements BlockEntityRenderer<T, S> {
 
@@ -33,14 +35,18 @@ public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity, S extends
         this.ioModel = ctx.bakeLayer(LifeCompatModelLayers.ENERGY_IO_IO).getChild("main");
     }
 
+    @Override
+    public void extractRenderState(T blockEntity, S state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+    }
 
-    protected void renderIOSideCentered(BlockState state, Direction side, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay){
+    protected void submitIOSideCentered(BlockState state, Direction side, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay){
         //1.0F / 16.0F is the size of one pixel
-        this.renderIOSide(state, side, 0.5F - 1.0F / 16.0F, 0.5F - 1.0F / 16.0F, poseStack, multiBufferSource, light, overlay);
+        this.submitIOSide(state, side, 0.5F - 1.0F / 16.0F, 0.5F - 1.0F / 16.0F, poseStack, submitNodeCollector, light, overlay);
     }
 
     //Renders the default I/O icons at the given coordinates
-    protected void renderIOSide(BlockState state, Direction side, float x, float y, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay){
+    protected void submitIOSide(BlockState state, Direction side, float x, float y, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay){
         if(!(state.getBlock() instanceof BaseEnergyBlock))
             return;
 
@@ -61,16 +67,14 @@ public abstract class SimpleEnergyBlockRenderer<T extends BlockEntity, S extends
         this.translateByDirection(side, poseStack);
         poseStack.translate(x, y, -0.000125F);
 
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.entitySolid(IO_LOCATION));
-
         if(mode == BaseEnergyBlock.IOMode.NONE)
-            this.noneModel.render(poseStack, vertexConsumer, light, overlay);
+            submitNodeCollector.submitModelPart(this.noneModel, poseStack, RenderTypes.entitySolid(IO_LOCATION), light, overlay, null);
         if(mode == BaseEnergyBlock.IOMode.INPUT)
-            this.inputModel.render(poseStack, vertexConsumer, light, overlay);
+            submitNodeCollector.submitModelPart(this.inputModel, poseStack, RenderTypes.entitySolid(IO_LOCATION), light, overlay, null);
         if(mode == BaseEnergyBlock.IOMode.OUTPUT)
-            this.outputModel.render(poseStack, vertexConsumer, light, overlay);
+            submitNodeCollector.submitModelPart(this.outputModel, poseStack, RenderTypes.entitySolid(IO_LOCATION), light, overlay, null);
         if(mode == BaseEnergyBlock.IOMode.IO)
-            this.ioModel.render(poseStack, vertexConsumer, light, overlay);
+            submitNodeCollector.submitModelPart(this.ioModel, poseStack, RenderTypes.entitySolid(IO_LOCATION), light, overlay, null);
 
         poseStack.popPose();
     }

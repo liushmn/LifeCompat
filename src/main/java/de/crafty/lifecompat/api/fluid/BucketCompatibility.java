@@ -130,6 +130,14 @@ public class BucketCompatibility {
             return this.solidCompat;
         }
 
+        public boolean isDefinedFor(Fluid fluid) {
+            return this.fluidCompat.containsKey(fluid);
+        }
+
+        public boolean isDefinedFor(Block block) {
+            return this.solidCompat.containsKey(block);
+        }
+
         protected ItemStack getFilledBucket(Fluid fluid) {
             return this.fluidCompat.containsKey(fluid) ? new ItemStack(this.fluidCompat.get(fluid)) : ItemStack.EMPTY;
         }
@@ -140,6 +148,10 @@ public class BucketCompatibility {
 
         protected ItemStack getEmptyBucket() {
             return this.fluidCompat.containsKey(Fluids.EMPTY) ? new ItemStack(this.fluidCompat.get(Fluids.EMPTY)) : ItemStack.EMPTY;
+        }
+
+        protected Item getEmptyBucketItem(){
+            return this.fluidCompat.getOrDefault(Fluids.EMPTY, null);
         }
 
         private boolean contains(Item bucket) {
@@ -259,7 +271,7 @@ public class BucketCompatibility {
             level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 
     static InteractionResult fillBucket(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack emptyStack, ItemStack filledStack, Predicate<BlockState> predicate, SoundEvent soundEvent) {
@@ -276,7 +288,7 @@ public class BucketCompatibility {
                 level.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.CONSUME;
         }
     }
 

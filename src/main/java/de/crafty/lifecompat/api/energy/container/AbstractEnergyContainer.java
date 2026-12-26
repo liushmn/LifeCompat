@@ -55,7 +55,7 @@ public abstract class AbstractEnergyContainer extends BlockEntity implements IEn
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        StoredEnergy storedEnergy = components.getOrDefault(LCDataComponents.STORED_ENERGY, new StoredEnergy(BaseEnergyBlock.Type.CONSUMER, 0, 0, true));
+        StoredEnergy storedEnergy = components.getOrDefault(LCDataComponents.STORED_ENERGY, new StoredEnergy(BaseEnergyBlock.Type.CONSUMER, 0, this.energyCapacity, true));
         this.setStoredEnergy(storedEnergy.energy());
         this.setEnergyCapacity(storedEnergy.capacity());
     }
@@ -68,6 +68,7 @@ public abstract class AbstractEnergyContainer extends BlockEntity implements IEn
     @Override
     public void setEnergyCapacity(int capacity) {
         this.energyCapacity = capacity;
+        this.setChanged();
     }
 
     @Override
@@ -78,6 +79,8 @@ public abstract class AbstractEnergyContainer extends BlockEntity implements IEn
     @Override
     public void setStoredEnergy(int energy) {
         this.energy = energy;
+        this.setChanged();
+
     }
 
     @Override
@@ -181,7 +184,7 @@ public abstract class AbstractEnergyContainer extends BlockEntity implements IEn
     @Override
     protected void loadAdditional(ValueInput input) {
         this.energy = input.getIntOr("energy", 0);
-        this.energyCapacity = input.getIntOr("energyCapacity", 0);
+        this.energyCapacity = input.getIntOr("energyCapacity", this.energyCapacity);
     }
 
     @Override

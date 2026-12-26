@@ -47,7 +47,7 @@ public abstract class AbstractEnergyConsumer extends BlockEntity implements IEne
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        StoredEnergy storedEnergy = components.getOrDefault(LCDataComponents.STORED_ENERGY, new StoredEnergy(BaseEnergyBlock.Type.CONSUMER, 0, 0, true));
+        StoredEnergy storedEnergy = components.getOrDefault(LCDataComponents.STORED_ENERGY, new StoredEnergy(BaseEnergyBlock.Type.CONSUMER, 0, this.energyCacheSize, true));
         this.setStoredEnergy(storedEnergy.energy());
         this.setEnergyCapacity(storedEnergy.capacity());
     }
@@ -60,6 +60,7 @@ public abstract class AbstractEnergyConsumer extends BlockEntity implements IEne
     @Override
     public void setEnergyCapacity(int capacity) {
         this.energyCacheSize = capacity;
+        this.setChanged();
     }
 
     @Override
@@ -70,6 +71,7 @@ public abstract class AbstractEnergyConsumer extends BlockEntity implements IEne
     @Override
     public void setStoredEnergy(int energy) {
         this.energy = energy;
+        this.setChanged();
     }
 
     @Override
@@ -127,7 +129,7 @@ public abstract class AbstractEnergyConsumer extends BlockEntity implements IEne
     @Override
     protected void loadAdditional(ValueInput input) {
         this.energy = input.getIntOr("energy", 0);
-        this.energyCacheSize = input.getIntOr("energyCapacity", 0);    }
+        this.energyCacheSize = input.getIntOr("energyCapacity", this.energyCacheSize);    }
 
 
     @Override

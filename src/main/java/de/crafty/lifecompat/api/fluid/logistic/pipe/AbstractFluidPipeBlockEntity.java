@@ -58,6 +58,9 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
         this.initialized = false;
         this.lastTick = 0;
         this.emptyTick = -1;
+
+        this.initTransferModes();
+        this.initChunkCache();
     }
 
 
@@ -81,19 +84,14 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
                 currentChunkStates.put(Direction.SOUTH, true);
 
             this.currentChunkStates = currentChunkStates;
-            this.setChanged();
         }
 
     }
 
     private void initTransferModes() {
-        BlockState state = this.getBlockState();
-
         for (Direction side : Direction.values()) {
             this.transferModes.put(side, TransferMode.EXTRACTING);
         }
-
-        this.setChanged();
     }
 
     private void setBufferCapacity(int bufferCapacity) {
@@ -125,7 +123,7 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
         this.fluid = fluid;
         this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(this.getBlockState()));
         this.setChanged();
-        this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
+        this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     public Fluid getBufferedFluid() {
@@ -140,15 +138,12 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
         this.transferModes.put(direction, mode);
         this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(this.getBlockState()));
         this.setChanged();
-        this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
+        this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
     }
 
 
     public void onPlace() {
         this.initialized = true;
-
-        this.initChunkCache();
-        this.initTransferModes();
         this.updatePipe((ServerLevel) this.getLevel(), List.of(), true);
     }
 
@@ -402,8 +397,9 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
         output.putInt("buffer", this.buffer);
         output.putInt("bufferCapacity", this.bufferCapacity);
 
+        ValueOutput transferModes = output.child("transferModes");
         for (Direction direction : Direction.values()) {
-            output.child("transferModes").putString(direction.name().toLowerCase(), this.transferModes.getOrDefault(direction, TransferMode.NONE).name());
+            transferModes.putString(direction.name().toLowerCase(), this.transferModes.getOrDefault(direction, TransferMode.NONE).name());
         }
 
 
@@ -448,13 +444,12 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
 
-        this.fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", "")));
+        this.fluid = input.contains("fluid") ? BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", ""))) : Fluids.EMPTY;
 
         this.buffer = input.getIntOr("buffer", 0);
-        this.bufferCapacity = input.getIntOr("bufferCapacity", 0);
+        this.bufferCapacity = input.getIntOr("bufferCapacity", this.bufferCapacity);
 
 
-        this.transferModes.clear();
         ValueInput transferMode = input.childOrEmpty("transferModes");
         transferMode.keySet().forEach(side -> {
             this.transferModes.put(Direction.valueOf(side.toUpperCase()), TransferMode.valueOf(transferMode.getStringOr(side, "")));
@@ -496,9 +491,7 @@ public abstract class AbstractFluidPipeBlockEntity extends BlockEntity {
 
     @Override
     public @NonNull CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        this.saveCustomOnly(provider);
-        return tag;
+        return this.saveCustomOnly(provider);
     }
 
     record FluidContainerTarget(BlockPos pos, Direction pipeSide) {
